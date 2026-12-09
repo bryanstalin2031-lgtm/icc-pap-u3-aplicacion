@@ -21,4 +21,12 @@ public class Corredor {
         return ThreadLocalRandom.current().nextInt(60, 160);
 
     }
+    //en lugar de implementar la interfaz Clonable
+    /**
+     * Patron prototype
+     */
+
+    public Corredor copiar(String nombre){
+        return new Corredor(nombre, this.x, this.color);
+    }
 }
