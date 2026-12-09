@@ -2,6 +2,11 @@ import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.Graphics;
+import java.awt.Point;
+import java.awt.Rectangle;
+import java.awt.event.MouseAdapter;
+import java.awt.event.MouseEvent;
+import java.awt.event.MouseMotionAdapter;
 
 import javax.swing.JButton;
 import javax.swing.JFrame;
@@ -18,6 +23,7 @@ public class Ventana extends JFrame {
     private final JLabel estado;
     private static final int IZQ = 65;
     private static final int ALTO = 55;
+    private Point mouse;
 
     public Ventana(Pista pista) {
         super("Carrera de Hilos ");
@@ -34,10 +40,26 @@ public class Ventana extends JFrame {
         lienzo.setBackground(Color.WHITE);
         lienzo.setPreferredSize(new Dimension(IZQ + pista.meta() + 65, 300));
 
+        lienzo.addMouseMotionListener(new MouseMotionAdapter() {
+            @Override
+            public void mouseMoved(MouseEvent e) {
+                mouse = e.getPoint();
+            }
+        });
+
+        lienzo.addMouseListener(new MouseAdapter() {
+            @Override
+            public void mouseExited(MouseEvent e) {
+                mouse = null;
+                pista.acelerar(null);
+            }
+
+        });
+
         add(new JScrollPane(lienzo), BorderLayout.CENTER);
 
         JPanel controles = new JPanel();
-        for(String nombre : new String[]{"A","B"}){
+        for (String nombre : new String[] { "A", "B" }) {
             JButton btnClonar = new JButton("Clonar " + nombre);
             btnClonar.addActionListener(e -> {
                 pista.clonar(nombre);
@@ -51,9 +73,11 @@ public class Ventana extends JFrame {
         Timer refresco = new Timer(30, null);
         refresco.addActionListener(e -> {
             Pista.Vista vista = pista.vista();
+            actualizarMouse(vista);
+
             int altura = Math.max(300, 45 + vista.corredores().size() * ALTO);
-            if(lienzo.getPreferredSize().height != altura ){
-                lienzo.setPreferredSize(new Dimension(IZQ + pista.meta() + 65,altura));
+            if (lienzo.getPreferredSize().height != altura) {
+                lienzo.setPreferredSize(new Dimension(IZQ + pista.meta() + 65, altura));
                 lienzo.revalidate();
             }
             lienzo.repaint();
@@ -67,7 +91,7 @@ public class Ventana extends JFrame {
 
         refresco.start();
 
-        JButton btnReiniciar =  new JButton("Reiniciar");
+        JButton btnReiniciar = new JButton("Reiniciar");
         btnReiniciar.addActionListener(e -> {
             pista.reiniciar();
             estado.setText("En carrera..");
@@ -105,6 +129,18 @@ public class Ventana extends JFrame {
         }
     }
 
-    
+    private void actualizarMouse(Pista.Vista vista) {
+        String seleccionado = null;
+        int y = 35;
+        for (Pista.Estado c : vista.corredores()) {
+            Rectangle cuadrado = new Rectangle(IZQ + c.x(), y, Pista.LADO, Pista.LADO);
+            if (mouse != null && cuadrado.contains(mouse)) {
+                seleccionado = c.nombre();
+            }
+
+            y += ALTO;
+        }
+        pista.acelerar(seleccionado);
+    }
 
 }

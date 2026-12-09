@@ -5,6 +5,8 @@ public class Corredor {
     final String nombre;
     final Color color;
     int x;
+    private final Velocidad normal = new VelocidadNormal();
+    private Velocidad velocidad = normal;
 
     public Corredor(String nombre, int x, Color color) {
         this.nombre = nombre;
@@ -17,16 +19,22 @@ public class Corredor {
 
     }
 
-    public int pausa() {
-        return ThreadLocalRandom.current().nextInt(60, 160);
+    public long pausa() {
+        // return ThreadLocalRandom.current().nextInt(60, 160);
+        return velocidad.pausa();
 
     }
-    //en lugar de implementar la interfaz Clonable
+
+    // en lugar de implementar la interfaz Clonable
     /**
      * Patron prototype
      */
 
-    public Corredor copiar(String nombre){
+    public Corredor copiar(String nombre) {
         return new Corredor(nombre, this.x, this.color);
+    }
+
+    public void acelerar(boolean activo) {
+        velocidad = activo ? new VelocidadRapida(normal) : normal;
     }
 }
