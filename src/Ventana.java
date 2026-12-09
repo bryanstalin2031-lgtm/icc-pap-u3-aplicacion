@@ -67,6 +67,15 @@ public class Ventana extends JFrame {
 
         refresco.start();
 
+        JButton btnReiniciar =  new JButton("Reiniciar");
+        btnReiniciar.addActionListener(e -> {
+            pista.reiniciar();
+            estado.setText("En carrera..");
+            refresco.start();
+            lienzo.repaint();
+        });
+        controles.add(btnReiniciar);
+
         setDefaultCloseOperation(EXIT_ON_CLOSE);
         pack();
         setLocationRelativeTo(null);

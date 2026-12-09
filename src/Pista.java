@@ -1,21 +1,33 @@
-import java.util.ArrayList;
-import java.util.List;
 import java.awt.Color;
+import java.util.ArrayList;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Set;
 
 public class Pista {
+
     public static final int LADO = 28;
 
     private final int meta;
     private final List<Corredor> corredores;
+    private final Set<HiloCorredor> procesos;
 
     private String ganador;
     private boolean iniciada;
+
+    private boolean primary;
 
     private int secuencia;
 
     public Pista(int meta) {
         this.meta = meta;
         corredores = new ArrayList<>();
+        procesos = new LinkedHashSet<>();
+        primary = true;
+    }
+
+    public int meta() {
+        return meta;
     }
 
     public synchronized void agregar(Corredor c) {
@@ -26,20 +38,22 @@ public class Pista {
     }
 
     public synchronized void iniciar() {
-        if (iniciada) {
+        if (iniciada)
             return;
-        }
         iniciada = true;
         for (Corredor c : corredores) {
-            new HiloCorredor(this, c).start();
+            HiloCorredor hilo = new HiloCorredor(this, c);
+            procesos.add(hilo);
+            hilo.start();
         }
     }
 
     public synchronized boolean avanzar(Corredor c) {
-        if (ganador != null) {
+        if (ganador != null)
             return false;
-        }
+
         c.x = Math.min(meta - LADO, c.x + c.paso());
+
         if (c.x + LADO >= meta) {
             ganador = c.nombre;
         }
@@ -51,18 +65,17 @@ public class Pista {
     }
 
     public record Estado(String nombre, int x, Color color) {
-
     }
 
     public record Vista(List<Estado> corredores, String ganador) {
     }
 
     public synchronized Vista vista() {
-        return new Vista(corredores.stream().map(c -> new Estado(c.nombre, c.x, c.color)).toList(), ganador);
-    }
-
-    public int meta() {
-        return meta;
+        return new Vista(
+                corredores.stream()
+                        .map(c -> new Estado(c.nombre, c.x, c.color))
+                        .toList(),
+                ganador);
     }
 
     public synchronized void clonar(String nombre) {
@@ -72,16 +85,38 @@ public class Pista {
 
         for (Corredor c : corredores) {
             if (c.nombre.equals(nombre)) {
-                // CLONADALA INSTACIA DE UN CORREDOR (info que esta dentro del hilo)
+                // CLONADO LA INSTACIA DE UN CORREDOR (info que esta dentro del hilo)
                 Corredor clone = c.copiar(nombre + " - " + (++secuencia));
 
                 corredores.add(clone);
 
-                // Nuevo hilo con la info del corredor clonado
-                new HiloCorredor(this, clone).start();
-                // Es poruqe estamos modificando lo que hace el iterable
+                /// Nuwvo hilo con la info del corredor clonado
+
+                HiloCorredor hilo = new HiloCorredor(this, clone);
+                procesos.add(hilo);
+                hilo.start();
+
                 return;
             }
+
         }
+    }
+
+    public void reiniciar() {
+        ganador = null;
+        iniciada = false;
+        secuencia = 0;
+
+        corredores.clear();
+        for (HiloCorredor proceso : procesos) {
+            proceso.interrupt();
+        }
+        procesos.clear();
+
+        corredores.add(new Corredor("A", 0, primary ? Color.BLUE : Color.RED));
+        corredores.add(new Corredor("B", 0, primary ? Color.YELLOW : Color.GREEN));
+
+        primary = !primary;
+        iniciar();
     }
 }
