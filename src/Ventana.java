@@ -3,7 +3,7 @@ import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.Graphics;
 import java.awt.Point;
-import java.awt.Rectangle;
+import java.awt.Polygon;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.awt.event.MouseMotionAdapter;
@@ -122,7 +122,7 @@ public class Ventana extends JFrame {
             g.drawLine(IZQ, y + 35, metaX, y + 35);
 
             g.setColor(c.color());
-            g.fillRect(IZQ + c.x(), y, Pista.LADO, Pista.LADO);
+            g.fillPolygon(crearRombo(IZQ + c.x(), y, Pista.LADO));
 
             y += ALTO;
 
@@ -133,14 +133,20 @@ public class Ventana extends JFrame {
         String seleccionado = null;
         int y = 35;
         for (Pista.Estado c : vista.corredores()) {
-            Rectangle cuadrado = new Rectangle(IZQ + c.x(), y, Pista.LADO, Pista.LADO);
-            if (mouse != null && cuadrado.contains(mouse)) {
+            Polygon rombo = crearRombo(IZQ + c.x(), y, Pista.LADO);
+            if (mouse != null && rombo.contains(mouse)) {
                 seleccionado = c.nombre();
             }
 
             y += ALTO;
         }
         pista.acelerar(seleccionado);
+    }
+
+    private Polygon crearRombo(int x, int y, int lado) {
+        int[] pX = { x + lado / 2, x + lado, x + lado / 2, x };
+        int[] pY = { y, y + lado / 2, y + lado, y + lado / 2 };
+        return new Polygon(pX, pY, 4);
     }
 
 }
