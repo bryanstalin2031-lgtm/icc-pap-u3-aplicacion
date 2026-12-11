@@ -108,6 +108,12 @@ public class Ventana extends JFrame {
         });
         controles.add(btnReiniciar);
 
+        JButton btnEliminar = new JButton("Eliminar");
+        btnEliminar.addActionListener(e -> {
+            pista.eliminarAleatorio();
+        });
+        controles.add(btnEliminar);
+
         setDefaultCloseOperation(EXIT_ON_CLOSE);
         pack();
         setLocationRelativeTo(null);

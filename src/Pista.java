@@ -3,6 +3,7 @@ import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.concurrent.ThreadLocalRandom;
 
 public class Pista {
 
@@ -48,12 +49,12 @@ public class Pista {
         }
     }
 
-    public synchronized boolean avanzar(Corredor c) throws InterruptedException{
-        while (c.estadoPausado() && ganador == null) {
+    public synchronized boolean avanzar(Corredor c) throws InterruptedException {
+        while (c.estadoPausado() && ganador == null && corredores.contains(c)) {
             wait();
         }
-        
-        if (ganador != null)
+
+        if (ganador != null || !corredores.contains(c))
             return false;
 
         c.x = Math.min(meta - LADO, c.x + c.paso());
@@ -124,22 +125,46 @@ public class Pista {
         primary = !primary;
         iniciar();
     }
-    public  synchronized void acelerar(String nombre){
-        for(Corredor corredor : corredores){
+
+    public synchronized void acelerar(String nombre) {
+        for (Corredor corredor : corredores) {
             corredor.acelerar(ganador == null && corredor.nombre.equals(nombre));
         }
     }
 
-    public synchronized void  pausar(String nombre){
-        if(ganador != null || nombre == null){
+    public synchronized void pausar(String nombre) {
+        if (ganador != null || nombre == null) {
             return;
         }
-        for(Corredor c : corredores){
-            if(c.nombre.equals(nombre)){
+        for (Corredor c : corredores) {
+            if (c.nombre.equals(nombre)) {
                 c.cambiarEstado();
                 notifyAll();
                 return;
             }
         }
+    }
+
+    public synchronized void eliminarAleatorio() {
+        if (!iniciada || ganador != null || corredores.isEmpty()) {
+            return;
+        }
+
+        int ubicacion = ThreadLocalRandom.current().nextInt(corredores.size());
+        Corredor eliminado = corredores.remove(ubicacion);
+
+        HiloCorredor objetivo = null;
+        for (HiloCorredor p : procesos) {
+            if (p.getName().equals(eliminado.nombre)) {
+                objetivo = p;
+                break;
+            }
+
+        }
+        if (objetivo != null) {
+            objetivo.interrupt();
+            procesos.remove(objetivo);
+        }
+        notifyAll();
     }
 }
