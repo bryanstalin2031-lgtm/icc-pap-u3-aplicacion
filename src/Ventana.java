@@ -54,6 +54,14 @@ public class Ventana extends JFrame {
                 pista.acelerar(null);
             }
 
+            @Override
+            public void mousePressed(MouseEvent e) {
+                String cSeleccionado = corredorCoor(pista.vista(), e.getPoint());
+                if (cSeleccionado != null) {
+                    pista.pausar(cSeleccionado);
+                }
+            }
+
         });
 
         add(new JScrollPane(lienzo), BorderLayout.CENTER);
@@ -140,7 +148,22 @@ public class Ventana extends JFrame {
 
             y += ALTO;
         }
-        pista.acelerar(seleccionado);
+        pista.acelerar(corredorCoor(vista, mouse));
+    }
+
+    private String corredorCoor(Pista.Vista vista, Point punto) {
+        if (punto == null) {
+            return null;
+        }
+        int y = 35;
+        for (Pista.Estado c : vista.corredores()) {
+            Polygon rombo = crearRombo(IZQ + c.x(), y, Pista.LADO);
+            if(rombo.contains(punto)){
+                return c.nombre();
+            }
+            y += ALTO;
+        }
+        return null;
     }
 
     private Polygon crearRombo(int x, int y, int lado) {

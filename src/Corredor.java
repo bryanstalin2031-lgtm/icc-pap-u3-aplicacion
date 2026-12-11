@@ -7,6 +7,7 @@ public class Corredor {
     int x;
     private final Velocidad normal = new VelocidadNormal();
     private Velocidad velocidad = normal;
+    private boolean pausado;
 
     public Corredor(String nombre, int x, Color color) {
         this.nombre = nombre;
@@ -36,5 +37,13 @@ public class Corredor {
 
     public void acelerar(boolean activo) {
         velocidad = activo ? new VelocidadRapida(normal) : normal;
+    }
+
+    public  boolean estadoPausado(){
+        return pausado;
+    }
+
+    public void cambiarEstado(){
+        pausado = !pausado;
     }
 }

@@ -48,7 +48,11 @@ public class Pista {
         }
     }
 
-    public synchronized boolean avanzar(Corredor c) {
+    public synchronized boolean avanzar(Corredor c) throws InterruptedException{
+        while (c.estadoPausado() && ganador == null) {
+            wait();
+        }
+        
         if (ganador != null)
             return false;
 
@@ -56,6 +60,7 @@ public class Pista {
 
         if (c.x + LADO >= meta) {
             ganador = c.nombre;
+            notifyAll();
         }
         return ganador == null;
     }
@@ -122,6 +127,19 @@ public class Pista {
     public  synchronized void acelerar(String nombre){
         for(Corredor corredor : corredores){
             corredor.acelerar(ganador == null && corredor.nombre.equals(nombre));
+        }
+    }
+
+    public synchronized void  pausar(String nombre){
+        if(ganador != null || nombre == null){
+            return;
+        }
+        for(Corredor c : corredores){
+            if(c.nombre.equals(nombre)){
+                c.cambiarEstado();
+                notifyAll();
+                return;
+            }
         }
     }
 }
